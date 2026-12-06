@@ -1,25 +1,14 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import {
-  ShieldCheck,
-  LayoutDashboard,
-  FolderKanban,
-  FolderPlus,
-  Server,
-  Database,
-  Activity,
-  Bot,
-  FileText,
-  Settings,
-  Plus,
-  Trash2,
-} from 'lucide-react'
-
-import { db, type TaskStatus, type Task } from './lib/db'
+import { ShieldCheck, LayoutDashboard, FolderKanban, FolderPlus, Server, Database, Activity, Bot, FileText, Settings, CalendarDays, Pencil, Trash2 } from 'lucide-react'
+import { db, type Project, type Task, type Milestone } from './lib/db'
+import Planning from './components/Planning'
+import { field, panel, primary, secondary } from './lib/constants'
 
 const modules = [
   { name: 'Dashboard', icon: LayoutDashboard, enabled: true },
   { name: 'Proyectos', icon: FolderKanban, enabled: true },
+  { name: 'Planificación', icon: CalendarDays, enabled: true },
   { name: 'Infraestructura', icon: Server, enabled: false },
   { name: 'Seguridad', icon: ShieldCheck, enabled: false },
   { name: 'Base de datos', icon: Database, enabled: false },
@@ -29,419 +18,76 @@ const modules = [
   { name: 'Configuración', icon: Settings, enabled: false },
 ]
 
-const statuses: { value: TaskStatus; label: string }[] = [
-  { value: 'pending', label: 'Pendiente' },
-  { value: 'in_progress', label: 'En progreso' },
-  { value: 'completed', label: 'Completada' },
-]
-
-const fieldClass =
-  'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200'
-
 function App() {
   const [module, setModule] = useState('Dashboard')
-  const [projectName, setProjectName] = useState('')
-  const [description, setDescription] = useState('')
   const [selectedId, setSelectedId] = useState<number | undefined>()
-  const [taskTitle, setTaskTitle] = useState('')
+  const [projectForm, setProjectForm] = useState<Project | null>(null)
   const [error, setError] = useState('')
-
-  const projects = useLiveQuery(
-    () => db.projects.toArray(),
-    [],
-    []
-  )
-
-  const project =
-    projects.find(p => p.id === selectedId) ?? projects[0]
-
-  const tasks = useLiveQuery<Task[], Task[]>(
-    async () => {
-      if (project?.id === undefined) {
-        return []
-      }
-
-      return await db.tasks
-        .where('projectId')
-        .equals(project.id)
-        .toArray()
-    },
-    [project?.id],
-    []
-  )
-
-  const completed = tasks.filter(
-    t => t.status === 'completed'
-  ).length
-
-  const progress = tasks.length
-    ? Math.round(completed / tasks.length * 100)
-    : 0
-
-  async function createProject() {
-    if (!projectName.trim()) return
-
-    try {
-      const id = await db.projects.add({
-        name: projectName.trim(),
-        description: description.trim(),
-        createdAt: new Date().toISOString(),
-      })
-
-      setSelectedId(id)
-      setProjectName('')
-      setDescription('')
-      setError('')
-    } catch {
-      setError('No se pudo guardar el proyecto.')
-    }
-  }
-
-  async function createTask() {
-    if (!taskTitle.trim() || project?.id === undefined) return
-
-    try {
-      await db.tasks.add({
-        projectId: project.id,
-        title: taskTitle.trim(),
-        description: '',
-        status: 'pending',
-        responsible: '',
-        role: '',
-        startDate: '',
-        endDate: '',
-        createdAt: new Date().toISOString(),
-      })
-
-      setTaskTitle('')
-      setError('')
-    } catch {
-      setError('No se pudo guardar la tarea.')
-    }
-  }
-
-  async function updateTaskStatus(
-    id: number,
-    status: TaskStatus
-  ) {
-    try {
-      await db.tasks.update(id, { status })
-      setError('')
-    } catch {
-      setError('No se pudo actualizar la tarea.')
-    }
-  }
-
-  async function deleteTask(id: number) {
-    if (!window.confirm('¿Eliminar esta tarea?')) return
-
-    try {
-      await db.tasks.delete(id)
-      setError('')
-    } catch {
-      setError('No se pudo eliminar la tarea.')
-    }
-  }
-
+  const projects = useLiveQuery<Project[], Project[]>(() => db.projects.toArray(), [], [])
+  const project = projects.find(p => p.id === selectedId) ?? projects[0]
+  const projectId = project?.id
+  const tasks = useLiveQuery<Task[], Task[]>(async () => projectId === undefined ? [] : await db.tasks.where('projectId').equals(projectId).toArray(), [projectId], [])
+  const milestones = useLiveQuery<Milestone[], Milestone[]>(async () => projectId === undefined ? [] : await db.milestones.where('projectId').equals(projectId).toArray(), [projectId], [])
+  const completed = tasks.filter(t => t.status === 'completed').length
+  const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0
   const indicators = [
-    { title: 'Avance del proyecto', value: `${progress}%` },
+    { title: 'Avance de tareas', value: `${progress}%` },
     { title: 'Tareas registradas', value: tasks.length },
-    {
-      title: 'En progreso',
-      value: tasks.filter(t => t.status === 'in_progress').length,
-    },
+    { title: 'Pendientes', value: tasks.filter(t => t.status === 'pending').length },
+    { title: 'En progreso', value: tasks.filter(t => t.status === 'in_progress').length },
     { title: 'Completadas', value: completed },
+    { title: 'Hitos registrados', value: milestones.length },
   ]
 
-  return (
-    <div className="flex min-h-screen bg-[#080d17] text-slate-200">
+  async function saveProject(e: FormEvent) {
+    e.preventDefault()
+    if (!projectForm?.name.trim()) return
+    const p = { ...projectForm, name: projectForm.name.trim(), description: projectForm.description.trim() }
+    try {
+      if (p.id === undefined) setSelectedId(await db.projects.add(p))
+      else { await db.projects.update(p.id, p); setSelectedId(p.id) }
+      setProjectForm(null); setError('')
+    } catch { setError('No se pudo guardar el proyecto.') }
+  }
+  async function deleteProject(id: number) {
+    if (!window.confirm('¿Eliminar el proyecto y todas sus tareas e hitos? Esta acción no se puede deshacer.')) return
+    try {
+      await db.transaction('rw', db.projects, db.tasks, db.milestones, async () => {
+        await db.tasks.where('projectId').equals(id).delete()
+        await db.milestones.where('projectId').equals(id).delete()
+        await db.projects.delete(id)
+      })
+      if (selectedId === id) setSelectedId(undefined)
+      if (projectForm?.id === id) setProjectForm(null)
+      setError('')
+    } catch { setError('No se pudo eliminar el proyecto.') }
+  }
 
-      <aside className="w-56 shrink-0 border-r border-slate-800 bg-[#0c1322] p-4">
-
-        <div className="mb-10 flex items-center gap-3">
-          <ShieldCheck size={34} className="text-cyan-400" />
-
-          <div>
-            <h1 className="font-bold text-white">CloudOps</h1>
-            <p className="text-xs text-slate-500">
-              Security Management
-            </p>
-          </div>
-        </div>
-
-        <p className="mb-3 text-xs uppercase tracking-widest text-slate-500">
-          Plataforma
-        </p>
-
-        <nav className="space-y-2">
-          {modules.map(({ name, icon: Icon, enabled }) => (
-            <button
-              key={name}
-              disabled={!enabled}
-              onClick={() => setModule(name)}
-              title={!enabled ? 'Módulo pendiente de desarrollo' : name}
-              className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm ${module === name
-                ? 'bg-cyan-500/10 text-cyan-400'
-                : 'text-slate-400 hover:bg-slate-800'
-                }`}
-            >
-              <Icon size={18} />
-              {name}
-            </button>
-          ))}
-        </nav>
-
-        <div className="mt-10 border-t border-slate-800 pt-4">
-          <p className="text-xs text-slate-500">
-            CloudOps Manager
-          </p>
-          <p className="mt-1 text-xs text-cyan-400">
-            v0.1.0 - Desarrollo
-          </p>
-        </div>
-
-      </aside>
-
-      <main className="min-w-0 flex-1 p-6">
-
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-widest text-cyan-400">
-              Security Operations Center
-            </p>
-
-            <h2 className="mt-2 text-3xl font-bold text-white">
-              {module}
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-400">
-              {project?.name ?? 'Sin proyecto seleccionado'}
-            </p>
-          </div>
-
-          <span className="rounded-full border border-emerald-900 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-400">
-            Almacenamiento local
-          </span>
-        </header>
-
-        {error && (
-          <p role="alert" className="mb-4 rounded-lg bg-red-950 p-3 text-red-300">
-            {error}
-          </p>
-        )}
-
-        {module === 'Dashboard' && (
-          <>
-            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {indicators.map(item => (
-                <article
-                  key={item.title}
-                  className="rounded-xl border border-slate-800 bg-[#101827] p-5"
-                >
-                  <p className="text-sm text-slate-400">
-                    {item.title}
-                  </p>
-
-                  <p className="mt-3 text-3xl font-bold text-white">
-                    {item.value}
-                  </p>
-                </article>
-              ))}
-            </section>
-
-            <section className="mt-6 rounded-xl border border-slate-800 bg-[#101827] p-6">
-              <h3 className="font-semibold text-white">
-                Avance general
-              </h3>
-
-              <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full rounded-full bg-cyan-400"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-
-              <p className="mt-3 text-sm text-slate-400">
-                {completed} de {tasks.length} tareas completadas.
-              </p>
-            </section>
-
-            <section className="mt-6 grid gap-4 lg:grid-cols-2">
-              <article className="rounded-xl border border-slate-800 bg-[#101827] p-5">
-                <Server className="mb-3 text-cyan-400" />
-                <h3>Infraestructura Cloud</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  Sin infraestructura conectada.
-                </p>
-              </article>
-
-              <article className="rounded-xl border border-slate-800 bg-[#101827] p-5">
-                <Bot className="mb-3 text-violet-400" />
-                <h3>Sistema multiagente</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  Pendiente de integración.
-                </p>
-              </article>
-            </section>
-          </>
-        )}
-
-        {module === 'Proyectos' && (
-          <div className="space-y-6">
-
-            <section className="rounded-xl border border-slate-800 bg-[#101827] p-6">
-              <h3 className="mb-4 flex items-center gap-2 font-semibold">
-                <FolderPlus size={20} className="text-cyan-400" />
-                Crear proyecto
-              </h3>
-
-              <form
-                className="space-y-3"
-                onSubmit={e => {
-                  e.preventDefault()
-                  void createProject()
-                }}
-              >
-                <input
-                  className={fieldClass}
-                  placeholder="Nombre del proyecto"
-                  value={projectName}
-                  onChange={e => setProjectName(e.target.value)}
-                  required
-                />
-
-                <textarea
-                  className={fieldClass}
-                  placeholder="Descripción del proyecto"
-                  value={description}
-                  onChange={e => setDescription(e.target.value)}
-                />
-
-                <button className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-700">
-                  Crear proyecto
-                </button>
-              </form>
-            </section>
-
-            <section className="rounded-xl border border-slate-800 bg-[#101827] p-6">
-              <h3 className="mb-4 font-semibold">
-                Mis proyectos
-              </h3>
-
-              {projects.length === 0 && (
-                <p className="text-sm text-slate-500">
-                  Todavía no hay proyectos registrados.
-                </p>
-              )}
-
-              {projects.map(p => (
-                <button
-                  key={p.id}
-                  onClick={() => setSelectedId(p.id)}
-                  className={`mb-2 block w-full rounded-lg border p-3 text-left ${project?.id === p.id
-                    ? 'border-cyan-500 bg-cyan-500/10'
-                    : 'border-slate-800 bg-slate-950'
-                    }`}
-                >
-                  <p className="font-medium">{p.name}</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    {p.description}
-                  </p>
-                </button>
-              ))}
-            </section>
-
-            {project && (
-              <section className="rounded-xl border border-slate-800 bg-[#101827] p-6">
-                <h3 className="mb-4 font-semibold">
-                  Tareas de {project.name}
-                </h3>
-
-                <form
-                  className="mb-6 flex gap-2"
-                  onSubmit={e => {
-                    e.preventDefault()
-                    void createTask()
-                  }}
-                >
-                  <input
-                    className={fieldClass}
-                    placeholder="Nombre de la tarea"
-                    value={taskTitle}
-                    onChange={e => setTaskTitle(e.target.value)}
-                    required
-                  />
-
-                  <button className="rounded-lg bg-cyan-600 px-4 hover:bg-cyan-700">
-                    <Plus size={18} />
-                  </button>
-                </form>
-
-                <div className="grid gap-3 lg:grid-cols-3">
-                  {statuses.map(status => (
-                    <div
-                      key={status.value}
-                      className="rounded-lg border border-slate-800 bg-slate-950 p-3"
-                    >
-                      <h4 className="mb-4 text-sm font-medium text-slate-400">
-                        {status.label}
-                      </h4>
-
-                      {tasks
-                        .filter(task => task.status === status.value)
-                        .map(task => (
-                          <article
-                            key={task.id}
-                            className="mb-3 rounded-lg border border-slate-800 bg-[#101827] p-3"
-                          >
-                            <p className="mb-3 text-sm">
-                              {task.title}
-                            </p>
-
-                            <select
-                              className={fieldClass}
-                              value={task.status}
-                              onChange={e => {
-                                if (task.id !== undefined) {
-                                  void updateTaskStatus(
-                                    task.id,
-                                    e.target.value as TaskStatus
-                                  )
-                                }
-                              }}
-                            >
-                              {statuses.map(s => (
-                                <option key={s.value} value={s.value}>
-                                  {s.label}
-                                </option>
-                              ))}
-                            </select>
-
-                            <button
-                              aria-label="Eliminar tarea"
-                              className="mt-3 text-slate-500 hover:text-red-400"
-                              onClick={() => {
-                                if (task.id !== undefined) {
-                                  void deleteTask(task.id)
-                                }
-                              }}
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </article>
-                        ))}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-          </div>
-        )}
-
-      </main>
-    </div>
-  )
+  return <div className="flex min-h-screen flex-col bg-[#080d17] text-slate-200 md:flex-row">
+    <aside className="shrink-0 border-b border-slate-800 bg-[#0c1322] p-4 md:w-56 md:border-b-0 md:border-r">
+      <div className="mb-6 flex items-center gap-3"><ShieldCheck size={34} className="text-cyan-400" /><div><h1 className="font-bold text-white">CloudOps</h1><p className="text-xs text-slate-500">Security Management</p></div></div>
+      <p className="mb-3 text-xs uppercase tracking-widest text-slate-500">Plataforma</p>
+      <nav className="grid grid-cols-2 gap-1 md:grid-cols-1 md:gap-2">{modules.map(({ name, icon: Icon, enabled }) => <button key={name} disabled={!enabled} onClick={() => { setModule(name); setError('') }} title={!enabled ? 'Módulo pendiente de desarrollo' : name} className={`flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm ${module === name ? 'bg-cyan-500/10 text-cyan-400' : 'text-slate-400 hover:bg-slate-800'}`}><Icon size={18} />{name}</button>)}</nav>
+      <div className="mt-8 border-t border-slate-800 pt-4"><p className="text-xs text-slate-500">CloudOps Manager</p><p className="mt-1 text-xs text-cyan-400">v0.2.0 · Desarrollo</p></div>
+    </aside>
+    <main className="min-w-0 flex-1 p-4 md:p-6">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-cyan-400">Security Operations Center</p><h2 className="mt-2 text-3xl font-bold text-white">{module}</h2><p className="mt-1 text-sm text-slate-400">{project?.name ?? 'Sin proyecto seleccionado'}</p></div><span className="rounded-full border border-emerald-900 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-400">Almacenamiento local</span></header>
+      {projects.length > 0 && <label className="mb-5 block max-w-lg text-sm text-slate-400">Proyecto activo<select className={field} value={projectId ?? ''} onChange={e => { setSelectedId(Number(e.target.value)); setProjectForm(null); setError('') }}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+      {error && <p role="alert" className="mb-4 rounded-lg bg-red-950 p-3 text-red-300">{error}</p>}
+      {module === 'Dashboard' && <div className="space-y-5">
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{indicators.map(item => <article key={item.title} className={panel}><p className="text-sm text-slate-400">{item.title}</p><p className="mt-3 text-3xl font-bold text-white">{item.value}</p></article>)}</section>
+        <section className={panel}><h3 className="font-semibold text-white">Avance de planificación</h3><div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-cyan-400" style={{ width: `${progress}%` }} /></div><p className="mt-3 text-sm text-slate-400">{completed} de {tasks.length} tareas completadas. Este indicador no equivale al cumplimiento de la rúbrica.</p><button className={`${secondary} mt-4`} onClick={() => setModule(projectId === undefined ? 'Proyectos' : 'Planificación')}> {projectId === undefined ? 'Crear proyecto' : 'Abrir planificación'}</button></section>
+        <section className="grid gap-4 lg:grid-cols-2"><article className={panel}><Server className="mb-3 text-cyan-400" /><h3>Infraestructura Cloud</h3><p className="mt-2 text-sm text-slate-500">Sin infraestructura conectada.</p></article><article className={panel}><Bot className="mb-3 text-violet-400" /><h3>Sistema multiagente</h3><p className="mt-2 text-sm text-slate-500">Pendiente de integración.</p></article></section>
+      </div>}
+      {module === 'Proyectos' && <div className="space-y-5">
+        <section className={panel}><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-semibold">Mis proyectos</h3><button className={primary} onClick={() => setProjectForm({ name: '', description: '', createdAt: new Date().toISOString() })}><FolderPlus size={16} className="mr-1 inline" /> Nuevo proyecto</button></div>
+          {projects.length === 0 && <p className="mt-4 text-sm text-slate-500">Todavía no hay proyectos registrados.</p>}
+          {projects.map(p => <article key={p.id} className={`mt-3 rounded-lg border p-3 ${projectId === p.id ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-950'}`}><div className="flex flex-wrap items-center justify-between gap-2"><div><h4 className="font-medium">{p.name}</h4><p className="mt-1 text-xs text-slate-400">{p.description}</p></div><div className="flex flex-wrap gap-2"><button className={secondary} onClick={() => { setSelectedId(p.id); setModule('Planificación'); setProjectForm(null) }}>Planificar</button><button aria-label={`Editar ${p.name}`} className={secondary} onClick={() => setProjectForm({ ...p })}><Pencil size={15} /></button><button aria-label={`Eliminar ${p.name}`} className={secondary} onClick={() => { if (p.id !== undefined) void deleteProject(p.id) }}><Trash2 size={15} /></button></div></div></article>)}
+        </section>
+        {projectForm && <form onSubmit={e => void saveProject(e)} className={`${panel} space-y-3`}><h3 className="font-semibold">{projectForm.id === undefined ? 'Crear proyecto' : 'Editar proyecto'}</h3><label className="block text-sm">Nombre<input required className={field} value={projectForm.name} onChange={e => setProjectForm({ ...projectForm, name: e.target.value })} /></label><label className="block text-sm">Descripción<textarea className={field} value={projectForm.description} onChange={e => setProjectForm({ ...projectForm, description: e.target.value })} /></label><div className="flex gap-2"><button className={primary}>Guardar proyecto</button><button type="button" className={secondary} onClick={() => setProjectForm(null)}>Cancelar</button></div></form>}
+      </div>}
+      {module === 'Planificación' && (projectId === undefined ? <section className={panel}><p className="mb-4 text-sm text-slate-400">Crea un proyecto para comenzar a planificar.</p><button className={primary} onClick={() => setModule('Proyectos')}>Ir a proyectos</button></section> : <Planning key={projectId} projectId={projectId} />)}
+    </main>
+  </div>
 }
-
 export default App
