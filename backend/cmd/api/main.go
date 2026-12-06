@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
@@ -11,23 +10,20 @@ import (
 	"github.com/joho/godotenv"
 
 	"cloudops/backend/internal/database"
+	"cloudops/backend/internal/incidents"
 )
 
-type Response struct {
-	Status   string `json:"status"`
-	Service  string `json:"service,omitempty"`
-	Database string `json:"database,omitempty"`
-}
-
 func main() {
-	// Cargar variables del archivo .env de la raiz
+	// Cargar variables de entorno
 	if err := godotenv.Load("../.env"); err != nil {
-		log.Println("No se encontro .env; usando variables del sistema")
+		if err := godotenv.Load(".env"); err != nil {
+			log.Println("No se encontro .env; usando variables del sistema")
+		}
 	}
 
 	ctx := context.Background()
 
-	// Conectar con PostgreSQL
+	// Conectar PostgreSQL
 	db, err := database.NewPool(ctx)
 	if err != nil {
 		log.Fatalf("Error conectando a PostgreSQL: %v", err)
@@ -36,42 +32,33 @@ func main() {
 
 	log.Println("Conexion con PostgreSQL establecida")
 
+	// Crear enrutador HTTP
 	mux := http.NewServeMux()
 
-	// Endpoint para comprobar Go
+	// Endpoint de salud
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-
-		json.NewEncoder(w).Encode(Response{
-			Status:  "ok",
-			Service: "cloudops-api",
-		})
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":"ok","service":"cloudops-api"}`))
 	})
 
-	// Endpoint para comprobar PostgreSQL
+	// Endpoint de disponibilidad de PostgreSQL
 	mux.HandleFunc("GET /api/ready", func(w http.ResponseWriter, r *http.Request) {
-		pingCtx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
-		defer cancel()
-
-		if err := db.Ping(pingCtx); err != nil {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusServiceUnavailable)
-
-			json.NewEncoder(w).Encode(Response{
-				Status:   "error",
-				Database: "disconnected",
-			})
+		if err := db.Ping(r.Context()); err != nil {
+			http.Error(w, `{"status":"error","database":"disconnected"}`,
+				http.StatusServiceUnavailable)
 			return
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-
-		json.NewEncoder(w).Encode(Response{
-			Status:   "ready",
-			Database: "connected",
-		})
+		_, _ = w.Write([]byte(`{"status":"ready","database":"connected"}`))
 	})
 
+	// Registrar endpoints de incidentes
+	incidentHandler := incidents.NewHandler(db)
+	incidentHandler.RegisterRoutes(mux)
+
+	// Configuracion del servidor
 	port := os.Getenv("API_PORT")
 	if port == "" {
 		port = "8080"
@@ -84,13 +71,42 @@ func main() {
 
 	server := &http.Server{
 		Addr:              host + ":" + port,
-		Handler:           mux,
+		Handler:           corsMiddleware(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
 	log.Printf("CloudOps API escuchando en %s:%s", host, port)
 
-	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+	if err := server.ListenAndServe(); err != nil &&
+		err != http.ErrServerClosed {
 		log.Fatalf("Error iniciando servidor: %v", err)
 	}
+}
+
+// CORS para permitir la comunicacion con React en desarrollo
+func corsMiddleware(next http.Handler) http.Handler {
+	allowedOrigins := map[string]bool{
+		"http://localhost:5173": true,
+		"http://127.0.0.1:5173": true,
+	}
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+
+		if allowedOrigins[origin] {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Add("Vary", "Origin")
+			w.Header().Set("Access-Control-Allow-Methods",
+				"GET, POST, PUT, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers",
+				"Content-Type, Authorization")
+		}
+
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
