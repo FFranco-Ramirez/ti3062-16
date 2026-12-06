@@ -30,10 +30,51 @@ export interface Milestone {
   createdAt: string
 }
 
+export type AnalysisItemCategory = 'actor' | 'process' | 'need' | 'characteristic' | 'dependency' | 'limitation'
+export interface ProjectAnalysis {
+  id?: number
+  projectId: number
+  context: string
+  problem: string
+  createdAt: string
+  updatedAt: string
+}
+export interface AnalysisItem {
+  id?: number
+  projectId: number
+  category: AnalysisItemCategory
+  title: string
+  description: string
+  impact: string
+  createdAt: string
+  updatedAt: string
+}
+export type RequirementType = 'functional' | 'non_functional'
+export type RequirementPriority = 'high' | 'medium' | 'low'
+export type RequirementStatus = 'draft' | 'defined' | 'validated'
+export interface Requirement {
+  id?: number
+  projectId: number
+  code: string
+  type: RequirementType
+  title: string
+  description: string
+  rationale: string
+  acceptanceCriteria: string
+  priority: RequirementPriority
+  status: RequirementStatus
+  linkedTaskIds: number[]
+  createdAt: string
+  updatedAt: string
+}
+
 const db = new Dexie('CloudOpsDatabase') as Dexie & {
   projects: EntityTable<Project, 'id'>
   tasks: EntityTable<Task, 'id'>
   milestones: EntityTable<Milestone, 'id'>
+  projectAnalyses: EntityTable<ProjectAnalysis, 'id'>
+  analysisItems: EntityTable<AnalysisItem, 'id'>
+  requirements: EntityTable<Requirement, 'id'>
 }
 
 db.version(1).stores({
@@ -47,5 +88,14 @@ db.version(2).stores({
 }).upgrade(tx => tx.table('tasks').toCollection().modify(task => {
   if (!Array.isArray(task.dependencyIds)) task.dependencyIds = []
 }))
+// v3 adds new tables and preserves existing project, task and milestone records.
+db.version(3).stores({
+  projects: '++id, name, createdAt',
+  tasks: '++id, projectId, status, role, endDate, milestoneId',
+  milestones: '++id, projectId, dueDate',
+  projectAnalyses: '++id, &projectId, updatedAt',
+  analysisItems: '++id, projectId, category, createdAt',
+  requirements: '++id, projectId, type, code, createdAt',
+})
 
 export { db }

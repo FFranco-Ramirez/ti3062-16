@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ShieldCheck, LayoutDashboard, FolderKanban, FolderPlus, Server, Database, Activity, Bot, FileText, Settings, CalendarDays, Pencil, Trash2 } from 'lucide-react'
+import { ShieldCheck, LayoutDashboard, FolderKanban, FolderPlus, Server, Database, Activity, Bot, FileText, Settings, CalendarDays, Pencil, Trash2, ClipboardList } from 'lucide-react'
 import { db, type Project, type Task, type Milestone } from './lib/db'
 import Planning from './components/Planning'
+import Requirements from './components/Requirements'
 import { field, panel, primary, secondary } from './lib/constants'
 
 const modules = [
   { name: 'Dashboard', icon: LayoutDashboard, enabled: true },
   { name: 'Proyectos', icon: FolderKanban, enabled: true },
   { name: 'Planificación', icon: CalendarDays, enabled: true },
+  { name: 'Análisis y requerimientos', icon: ClipboardList, enabled: true },
   { name: 'Infraestructura', icon: Server, enabled: false },
   { name: 'Seguridad', icon: ShieldCheck, enabled: false },
   { name: 'Base de datos', icon: Database, enabled: false },
@@ -49,12 +51,23 @@ function App() {
       setProjectForm(null); setError('')
     } catch { setError('No se pudo guardar el proyecto.') }
   }
+
   async function deleteProject(id: number) {
-    if (!window.confirm('¿Eliminar el proyecto y todas sus tareas e hitos? Esta acción no se puede deshacer.')) return
+    if (!window.confirm('¿Eliminar el proyecto y toda su información asociada? Esta acción no se puede deshacer.')) return
     try {
-      await db.transaction('rw', db.projects, db.tasks, db.milestones, async () => {
+      await db.transaction('rw', [
+        db.projects,
+        db.tasks,
+        db.milestones,
+        db.projectAnalyses,
+        db.analysisItems,
+        db.requirements
+      ], async () => {
         await db.tasks.where('projectId').equals(id).delete()
         await db.milestones.where('projectId').equals(id).delete()
+        await db.projectAnalyses.where('projectId').equals(id).delete()
+        await db.analysisItems.where('projectId').equals(id).delete()
+        await db.requirements.where('projectId').equals(id).delete()
         await db.projects.delete(id)
       })
       if (selectedId === id) setSelectedId(undefined)
@@ -67,8 +80,8 @@ function App() {
     <aside className="shrink-0 border-b border-slate-800 bg-[#0c1322] p-4 md:w-56 md:border-b-0 md:border-r">
       <div className="mb-6 flex items-center gap-3"><ShieldCheck size={34} className="text-cyan-400" /><div><h1 className="font-bold text-white">CloudOps</h1><p className="text-xs text-slate-500">Security Management</p></div></div>
       <p className="mb-3 text-xs uppercase tracking-widest text-slate-500">Plataforma</p>
-      <nav className="grid grid-cols-2 gap-1 md:grid-cols-1 md:gap-2">{modules.map(({ name, icon: Icon, enabled }) => <button key={name} disabled={!enabled} onClick={() => { setModule(name); setError('') }} title={!enabled ? 'Módulo pendiente de desarrollo' : name} className={`flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm ${module === name ? 'bg-cyan-500/10 text-cyan-400' : 'text-slate-400 hover:bg-slate-800'}`}><Icon size={18} />{name}</button>)}</nav>
-      <div className="mt-8 border-t border-slate-800 pt-4"><p className="text-xs text-slate-500">CloudOps Manager</p><p className="mt-1 text-xs text-cyan-400">v0.2.0 · Desarrollo</p></div>
+      <nav className="grid grid-cols-2 gap-1 md:grid-cols-1 md:gap-2">{modules.map(({ name, icon: Icon, enabled }) => <button key={name} disabled={!enabled} onClick={() => { setModule(name); setError('') }} title={!enabled ? 'Módulo pendiente de desarrollo' : name} className={`flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm ${module === name ? 'bg-cyan-500/10 text-cyan-400' : 'text-slate-400 hover:bg-slate-800'} disabled:cursor-not-allowed disabled:opacity-40`}><Icon size={18} />{name}</button>)}</nav>
+      <div className="mt-8 border-t border-slate-800 pt-4"><p className="text-xs text-slate-500">CloudOps Manager</p><p className="mt-1 text-xs text-cyan-400">v0.3.0 · Desarrollo</p></div>
     </aside>
     <main className="min-w-0 flex-1 p-4 md:p-6">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-cyan-400">Security Operations Center</p><h2 className="mt-2 text-3xl font-bold text-white">{module}</h2><p className="mt-1 text-sm text-slate-400">{project?.name ?? 'Sin proyecto seleccionado'}</p></div><span className="rounded-full border border-emerald-900 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-400">Almacenamiento local</span></header>
@@ -76,7 +89,7 @@ function App() {
       {error && <p role="alert" className="mb-4 rounded-lg bg-red-950 p-3 text-red-300">{error}</p>}
       {module === 'Dashboard' && <div className="space-y-5">
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{indicators.map(item => <article key={item.title} className={panel}><p className="text-sm text-slate-400">{item.title}</p><p className="mt-3 text-3xl font-bold text-white">{item.value}</p></article>)}</section>
-        <section className={panel}><h3 className="font-semibold text-white">Avance de planificación</h3><div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-cyan-400" style={{ width: `${progress}%` }} /></div><p className="mt-3 text-sm text-slate-400">{completed} de {tasks.length} tareas completadas. Este indicador no equivale al cumplimiento de la rúbrica.</p><button className={`${secondary} mt-4`} onClick={() => setModule(projectId === undefined ? 'Proyectos' : 'Planificación')}> {projectId === undefined ? 'Crear proyecto' : 'Abrir planificación'}</button></section>
+        <section className={panel}><h3 className="font-semibold text-white">Avance de planificación</h3><div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-cyan-400" style={{ width: `${progress}%` }} /></div><p className="mt-3 text-sm text-slate-400">{completed} de {tasks.length} tareas completadas. Este indicador no equivale al cumplimiento de la rúbrica.</p><button className={`${secondary} mt-4`} onClick={() => setModule(projectId === undefined ? 'Proyectos' : 'Planificación')}>{projectId === undefined ? 'Crear proyecto' : 'Abrir planificación'}</button></section>
         <section className="grid gap-4 lg:grid-cols-2"><article className={panel}><Server className="mb-3 text-cyan-400" /><h3>Infraestructura Cloud</h3><p className="mt-2 text-sm text-slate-500">Sin infraestructura conectada.</p></article><article className={panel}><Bot className="mb-3 text-violet-400" /><h3>Sistema multiagente</h3><p className="mt-2 text-sm text-slate-500">Pendiente de integración.</p></article></section>
       </div>}
       {module === 'Proyectos' && <div className="space-y-5">
@@ -87,7 +100,9 @@ function App() {
         {projectForm && <form onSubmit={e => void saveProject(e)} className={`${panel} space-y-3`}><h3 className="font-semibold">{projectForm.id === undefined ? 'Crear proyecto' : 'Editar proyecto'}</h3><label className="block text-sm">Nombre<input required className={field} value={projectForm.name} onChange={e => setProjectForm({ ...projectForm, name: e.target.value })} /></label><label className="block text-sm">Descripción<textarea className={field} value={projectForm.description} onChange={e => setProjectForm({ ...projectForm, description: e.target.value })} /></label><div className="flex gap-2"><button className={primary}>Guardar proyecto</button><button type="button" className={secondary} onClick={() => setProjectForm(null)}>Cancelar</button></div></form>}
       </div>}
       {module === 'Planificación' && (projectId === undefined ? <section className={panel}><p className="mb-4 text-sm text-slate-400">Crea un proyecto para comenzar a planificar.</p><button className={primary} onClick={() => setModule('Proyectos')}>Ir a proyectos</button></section> : <Planning key={projectId} projectId={projectId} />)}
+      {module === 'Análisis y requerimientos' && (projectId === undefined ? <section className={panel}><p className="mb-4 text-sm text-slate-400">Crea un proyecto para registrar su problemática y requerimientos.</p><button className={primary} onClick={() => setModule('Proyectos')}>Ir a proyectos</button></section> : <Requirements key={projectId} projectId={projectId} />)}
     </main>
   </div>
 }
+
 export default App
