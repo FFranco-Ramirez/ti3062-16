@@ -1,0 +1,55 @@
+# Dependencias
+node_modules/
+
+# Compilaciones
+dist/
+build/
+bin/
+*.exe
+*.test
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Credenciales y llaves privadas
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*
+credentials.json
+secrets/
+.aws/
+.ssh/
+
+# Respaldos de bases de datos
+*.dump
+*.backup
+backups/
+
+# Infraestructura
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Logs
+*.log
+logs/
+
+# Archivos temporales
+tmp/
+temp/
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Evidencias sin revisar
+evidence/raw/
