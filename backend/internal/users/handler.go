@@ -207,19 +207,19 @@ RETURNING id, full_name, email, role, is_active, created_at, updated_at
 }
 func (h *Handler) ensureAdminRemains(
 	r *http.Request,
-	current User,
+	previous User,
 	nextRole string,
 	nextActive bool,
 ) error {
-	if current.Role != "admin" || !current.IsActive ||
+	if previous.Role != "admin" || !previous.IsActive ||
 		(nextRole == "admin" && nextActive) {
 		return nil
 	}
 	var count int
 	err := h.db.QueryRow(r.Context(), `
-SELECT COUNT(*) FROM users
-WHERE role = 'admin' AND is_active = TRUE
-`).Scan(&count)
+        SELECT COUNT(*) FROM users
+        WHERE role = 'admin' AND is_active = TRUE
+    `).Scan(&count)
 	if err != nil {
 		return err
 	}
@@ -248,6 +248,8 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "No se pudo consultar el usuario")
 		return
 	}
+	previous := current
+
 	if input.FullName != "" {
 		current.FullName = strings.TrimSpace(input.FullName)
 	}
@@ -277,7 +279,7 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "No puedes quitarte tus propios permisos de administrador")
 		return
 	}
-	if err := h.ensureAdminRemains(r, current, current.Role, current.IsActive); err != nil {
+	if err := h.ensureAdminRemains(r, previous, current.Role, current.IsActive); err != nil {
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
