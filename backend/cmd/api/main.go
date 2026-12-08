@@ -12,6 +12,7 @@ import (
 	"cloudops/backend/internal/auth"
 	"cloudops/backend/internal/database"
 	"cloudops/backend/internal/incidents"
+	"cloudops/backend/internal/monitoring"
 	"cloudops/backend/internal/users"
 )
 
@@ -67,6 +68,16 @@ func main() {
 	)
 	mux.Handle("/api/admin/users", userAccess)
 	mux.Handle("/api/admin/users/", userAccess)
+
+	// Monitoreo de infraestructura: solo administradores y técnicos.
+	monitorHandler := monitoring.NewHandler(db)
+	monitorHandler.Start(ctx)
+	monitorMux := http.NewServeMux()
+	monitorHandler.RegisterRoutes(monitorMux)
+	monitorAccess := authHandler.RequireAuth(
+		authHandler.RequireRole("admin", "technician")(monitorMux),
+	)
+	mux.Handle("/api/monitoring/", monitorAccess)
 
 	// Registrar rutas de incidentes
 	incidentHandler := incidents.NewHandler(db)
