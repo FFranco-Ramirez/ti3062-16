@@ -1,0 +1,81 @@
+.ai-report-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ai-report-panel {
+  min-height: 420px;
+}
+.ai-report-empty {
+  padding: 55px 25px;
+  text-align: center;
+  color: #64748b;
+}
+.ai-report-empty svg {
+  margin: 0 auto 18px;
+  color: #64748b;
+}
+.ai-report-empty h3 {
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+.ai-report-empty p {
+  max-width: 540px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+.ai-report-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.ai-report-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  font-size: 14px;
+  font-family: inherit;
+  color: #243047;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+}
+.ai-report-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .ai-report-page,
+  .ai-report-page * {
+    visibility: visible !important;
+  }
+  .ai-report-page {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+  }
+  .workspace-header button,
+  .ai-report-actions {
+    display: none !important;
+  }
+  .ai-report-content {
+    background: white !important;
+    border: none !important;
+    color: #111 !important;
+    padding: 0 !important;
+  }
+}

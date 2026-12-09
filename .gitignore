@@ -53,3 +53,9 @@ Thumbs.db
 
 # Evidencias sin revisar
 evidence/raw/
+
+# Artefactos de despliegue generados
+.deploy/
+
+# Respaldo comprimido del frontend
+/application/frontend/public.zip

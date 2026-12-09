@@ -17,6 +17,7 @@ import {
   Eye,
   EyeOff,
   FileClock,
+  FileText,
   LayoutDashboard,
   LockKeyhole,
   LogOut,
@@ -47,11 +48,12 @@ import {
 } from './lib/api'
 
 import MonitoringPage from './pages/MonitoringPage'
+import ReportsPage from './pages/ReportsPage'
 
 import './App.css'
 import './Dashboard.css'
 
-type Page = 'overview' | 'incidents' | 'monitoring'
+type Page = 'overview' | 'incidents' | 'monitoring' | 'reports'
 
 interface IncidentFormValues {
   title: string
@@ -146,10 +148,6 @@ function LoginScreen({
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(initialError)
-
-  useEffect(() => {
-    setError(initialError)
-  }, [initialError])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -511,7 +509,7 @@ function App() {
   const [checkingSession, setCheckingSession] = useState(true)
   const [connectionError, setConnectionError] = useState('')
 
-  const [page, setPage] = useState<Page>('overview')
+  const [page, setPage] = useState<Page>(() => new URLSearchParams(window.location.search).get('view') === 'monitoring' ? 'monitoring' : 'overview')
 
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [loadingIncidents, setLoadingIncidents] = useState(false)
@@ -619,9 +617,13 @@ function App() {
   }, [session])
 
   useEffect(() => {
-    if (session) {
+    if (!session) return
+
+    const timer = window.setTimeout(() => {
       void loadIncidents()
-    }
+    }, 0)
+
+    return () => window.clearTimeout(timer)
   }, [session, loadIncidents])
 
   function openCreateForm() {
@@ -866,6 +868,7 @@ function App() {
   if (!session) {
     return (
       <LoginScreen
+        key={connectionError}
         onLogin={handleLogin}
         initialError={connectionError}
       />
@@ -913,6 +916,14 @@ function App() {
 
           <button
             type="button"
+            className={`nav-item ${page === 'reports' ? 'active' : ''}`}
+            onClick={() => setPage('reports')}
+          >
+            <FileText size={19} />
+            Informes con IA
+          </button>
+          <button
+            type="button"
             className={`nav-item ${page === 'incidents' ? 'active' : ''}`}
             onClick={() => setPage('incidents')}
           >
@@ -940,7 +951,9 @@ function App() {
               ? 'Resumen operativo'
               : page === 'monitoring'
                 ? 'Monitoreo de infraestructura'
-                : 'Gestión de incidentes'}
+                : page === 'reports'
+                  ? 'Informes con IA'
+                  : 'Gestión de incidentes'}
           </div>
 
           <div className="topbar-user">
@@ -969,6 +982,8 @@ function App() {
         <div className="workspace">
           {page === 'monitoring' ? (
             <MonitoringPage />
+          ) : page === 'reports' ? (
+            <ReportsPage session={session} />
           ) : page === 'overview' ? (
             <>
               <div className="workspace-header">

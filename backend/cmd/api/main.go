@@ -9,6 +9,7 @@ import (
 
 	"github.com/joho/godotenv"
 
+	"cloudops/backend/internal/aiagent"
 	"cloudops/backend/internal/auth"
 	"cloudops/backend/internal/database"
 	"cloudops/backend/internal/incidents"
@@ -103,6 +104,14 @@ func main() {
 
 	mux.Handle("/api/incidents", incidentAccess)
 	mux.Handle("/api/incidents/", incidentAccess)
+	// Agente de inteligencia artificial: informes de incidentes.
+	aiHandler := aiagent.NewHandler(db)
+	aiMux := http.NewServeMux()
+	aiHandler.RegisterRoutes(aiMux)
+	aiAccess := authHandler.RequireAuth(
+		authHandler.RequireRole("admin", "technician")(aiMux),
+	)
+	mux.Handle("/api/ai/", aiAccess)
 
 	// Configuracion del servidor
 	port := os.Getenv("API_PORT")
