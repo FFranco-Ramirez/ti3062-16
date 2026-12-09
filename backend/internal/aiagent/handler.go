@@ -167,6 +167,7 @@ y una estructura clara para presentación académica y técnica.`
 	// CLOUDOPS_REPORT_V3
 	reportDeadline(w)
 	systemPrompt += "\nEl análisis debe ser exhaustivo y argumentado, no un resumen superficial. Para cada hallazgo relevante explica propósito del control, método de comprobación, resultado, alcance, riesgo, impacto CIA, relación normativa específica y limitaciones. Desarrolla por separado NIST CSF, SP 800-53, ISO/IEC 27001/27002, COBIT, ITIL y gobierno TI, con trazabilidad a los IDs reales. Distingue las pruebas P1-P8 de las prioridades de incidentes. Incluye al menos tres riesgos residuales y tres mejoras concretas. No inventes comandos ni salidas; el anexo se construye desde las mediciones originales. Concluye todas las secciones antes de terminar, sin repetir ni rellenar por extensión."
+	systemPrompt += " P4: la pauta TI3062-16 exige que BD-16 NO tenga salida a Internet. Un curl rc=7 o 28 es PASS para el destino probado; rc=0 es FAIL. No calificar un timeout esperado como brecha; no inferir todas las rutas de una prueba."
 	payload := claudeRequest{
 		Model:     model,
 		MaxTokens: 128000,

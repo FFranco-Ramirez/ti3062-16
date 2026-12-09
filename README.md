@@ -293,3 +293,7 @@ plantilla.
 ### Proyecto de demostración
 El archivo `data/proyecto-16.json` contiene la planificación
 del proyecto integrador TI3062-16.
+
+### Esquema v4
+
+El formato JSON actual utiliza schemaVersion: 4 y añade `academicRecords` (sección, código, título, descripción, resultado esperado/observado, estado, NIST, RF/RNF, tareas y evidencias). Los respaldos v3 también se pueden importar; luego exportar v4. No publicar secretos ni capturas con credenciales. La plantilla completa es `data/proyecto-16.json`.

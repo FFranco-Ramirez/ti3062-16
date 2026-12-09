@@ -1,8 +1,11 @@
+import { useEffect } from 'react'
+import { seedInitialProject } from './lib/seedProject'
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ShieldCheck, LayoutDashboard, FolderKanban, FolderPlus, Server, Bot, CalendarDays, Pencil, Trash2, ClipboardList } from 'lucide-react'
 import { db, type Project, type Task, type Milestone } from './lib/db'
 import Planning from './components/Planning'
+import Academic from './components/Academic'
 import ProjectDataTools from './components/ProjectDataTools'
 import Requirements from './components/Requirements'
 import { field, panel, primary, secondary } from './lib/constants'
@@ -19,6 +22,7 @@ function App() {
   const [selectedId, setSelectedId] = useState<number | undefined>()
   const [projectForm, setProjectForm] = useState<Project | null>(null)
   const [error, setError] = useState('')
+  useEffect(() => { void seedInitialProject().catch(e => setError(String(e))) }, [])
   const projects = useLiveQuery<Project[], Project[]>(() => db.projects.toArray(), [], [])
   const project = projects.find(p => p.id === selectedId) ?? projects[0]
   const projectId = project?.id
@@ -55,13 +59,15 @@ function App() {
         db.milestones,
         db.projectAnalyses,
         db.analysisItems,
-        db.requirements
+        db.requirements,
+        db.academicRecords
       ], async () => {
         await db.tasks.where('projectId').equals(id).delete()
         await db.milestones.where('projectId').equals(id).delete()
         await db.projectAnalyses.where('projectId').equals(id).delete()
         await db.analysisItems.where('projectId').equals(id).delete()
         await db.requirements.where('projectId').equals(id).delete()
+        await db.academicRecords.where('projectId').equals(id).delete()
         await db.projects.delete(id)
       })
       if (selectedId === id) setSelectedId(undefined)
@@ -100,6 +106,7 @@ function App() {
       </div>}
       {module === 'Planificación' && (projectId === undefined ? <section className={panel}><p className="mb-4 text-sm text-slate-400">Crea un proyecto para comenzar a planificar.</p><button className={primary} onClick={() => setModule('Proyectos')}>Ir a proyectos</button></section> : <Planning key={projectId} projectId={projectId} />)}
       {module === 'Análisis y requerimientos' && (projectId === undefined ? <section className={panel}><p className="mb-4 text-sm text-slate-400">Crea un proyecto para registrar su problemática y requerimientos.</p><button className={primary} onClick={() => setModule('Proyectos')}>Ir a proyectos</button></section> : <Requirements key={projectId} projectId={projectId} />)}
+      {projectId !== undefined && (module === 'Dashboard' || module === 'Análisis y requerimientos') && <Academic key={projectId} projectId={projectId} />}
     </main>
   </div>
 }

@@ -73,13 +73,14 @@ export default function ProjectDataTools({
       if (
         !data ||
         data.format !== 'cloudops-manager' ||
-        data.schemaVersion !== db.verno ||
+        (data.schemaVersion !== db.verno && data.schemaVersion !== 3) ||
         !data.tables ||
         typeof data.tables !== 'object'
       ) {
         throw new Error('Formato o version JSON incompatible.')
       }
       const tables = data.tables as Record<string, Row[]>
+      if (data.schemaVersion === 3 && db.verno === 4) tables.academicRecords = []
       if (Object.keys(tables).length !== db.tables.length) {
         throw new Error('Cantidad de tablas incompatible.')
       }

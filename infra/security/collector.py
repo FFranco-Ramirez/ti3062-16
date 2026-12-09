@@ -31,13 +31,40 @@ def cmd(*args, timeout=10):
         TRACE.append(dict(argv=list(args),command=shlex.join(args),exit_code=rc,stdout=safe_output(args,out),stderr=safe_output(args,err,False)))
     return rc,(out.decode('utf-8','replace') if isinstance(out,bytes) else out).strip()
 
+# CLOUDOPS_SCAN_PROFILES_V1
+P3_SQL = """SELECT json_build_object(
+ 'connections', (SELECT coalesce(json_agg(json_build_object('user',a.usename,'client',host(a.client_addr),'tls',coalesce(s.ssl,false))), '[]'::json) FROM pg_stat_activity a LEFT JOIN pg_stat_ssl s USING(pid) WHERE a.datname='ti3062_16' AND a.client_addr IS NOT NULL),
+ 'role', (SELECT row_to_json(r) FROM (SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname='cloudops_app') r),
+ 'hba', (SELECT coalesce(json_agg(json_build_object('type',type,'database',database,'user_name',user_name,'address',address,'netmask',netmask,'auth_method',auth_method,'error',error) ORDER BY rule_number),'[]'::json) FROM pg_hba_file_rules)
+);"""
+
+def pg_profile():
+    r, out=cmd('runuser','-u','postgres','--','psql','-X','-A','-t','-d','postgres','-v','ON_ERROR_STOP=1','-c',P3_SQL,timeout=10)
+    try:
+        j=json.loads(out)
+        c=j['connections']; role=j['role']; hba=j['hba']
+        active=bool(c) and all(x['user']=='cloudops_app' and x['client']=='10.16.1.39' and x['tls'] is True for x in c)
+        restricted=role['rolcanlogin'] is True and not any(role[k] for k in ('rolsuper','rolcreatedb','rolcreaterole','rolreplication','rolbypassrls'))
+        remote=[x for x in hba if x['type']!='local' and x['address'] not in ('127.0.0.1','::1')]
+        exact=len(remote)==1 and remote[0]['type']=='hostssl' and remote[0]['database']==['ti3062_16'] and remote[0]['user_name']==['cloudops_app'] and remote[0]['address']=='10.16.1.39' and remote[0]['netmask']=='255.255.255.255' and remote[0]['auth_method']=='scram-sha-256' and not any(x['error'] for x in hba)
+        summary=f'Conexiones remotas observadas: {len(c)}; todas WEB/cloudops_app/TLS: {active}; rol restringido: {restricted}; HBA remota exclusiva: {exact}. No acredita SG ni prueba negativa externa.'
+        return (active and restricted and exact) if r==0 and c else ('error' if r!=0 else None),summary
+    except (ValueError,KeyError,TypeError): return 'error','No se obtuvo evidencia PostgreSQL interpretable; revisar salida.'
+
+def scan_profile(target,ports):
+    r,out=cmd('nmap','-n','-Pn','-sT','-p',ports,'--host-timeout','12s','--max-retries','1',target,timeout=16)
+    states=dict(re.findall(r'(?m)^(\d+)/tcp\s+(open|closed|filtered)\b',out))
+    if r!=0 or set(states)!=set(ports.split(',')):
+        return None, 'Escaneo incompleto/no disponible; no se presume bloqueo. '+str(states)
+    return states, ', '.join(k+'/tcp='+v for k,v in states.items())
+
 def collect():
     TRACE.clear()
     checks=[]
     def add(id,name,ok,evidence,framework):
         checks.append(dict(id=id,name=name,status='PASS' if ok is True else 'FAIL' if ok is False else 'MANUAL' if ok is None else 'ERROR',evidence=evidence,framework=framework))
     def ssh(user):
-        rc,s=cmd('/usr/sbin/sshd','-T','-C',f'user={user},host=web-16,addr=10.16.1.39')
+        rc,s=cmd('/usr/sbin/sshd','-T','-C',f'user={user},host={HOST},addr=10.16.1.39')
         config={}
         for line in s.splitlines():
             key,sep,value=line.partition(' ')
@@ -77,8 +104,10 @@ def collect():
     r,s=cmd('findmnt','-n','-o','SOURCE','--mountpoint','/respaldos'); a,b=cmd('lsblk','-ndo','TYPE',s) if r==0 and s.startswith('/dev/') else (1,'')
     add('LUKS','Volumen cifrado montado en /respaldos',r==0 and a==0 and b=='crypt','findmnt y lsblk: '+('dispositivo de tipo '+b if a==0 else 'sin dispositivo cifrado montado'), 'PR.DS / SC')
     if HOST=='bd-16':
+        ok,summary=pg_profile()
+        add('P3-DB','PostgreSQL: origen, TLS, rol y HBA',ok,summary,'PR.AA / AC-6, SC-8')
         r,s=cmd('curl','--noproxy','*','-k','-sS','-o','/dev/null','--connect-timeout','3','--max-time','5','https://1.1.1.1',timeout=7)
-        add('P4','Salida HTTPS a Internet desde BD',True if r in (7,28) else False if r==0 else 'error',f'curl a 1.1.1.1: código {r}; solo acredita esta prueba, no toda la tabla de rutas', 'PR.IR / SC')
+        add('P4','Bloqueo de salida HTTPS desde BD (se espera fallo)',True if r in (7,28) else False if r==0 else 'error',f'curl a 1.1.1.1: código {r}; resultado esperado: conexion fallida (7 o 28 = PASS); solo acredita este destino, no toda la tabla de rutas', 'PR.IR / SC')
         r,s=cmd('systemctl','is-active','cron'); p=pathlib.Path('/etc/cron.d/cloudops-backup'); ok=p.exists() and bool(re.search(r'^\s*0\s+3\s+\*\s+\*\s+\*\s+root\s+/usr/local/sbin/cloudops-backup\.sh',p.read_text(),re.M))
         cmd('grep','-E',r'^\s*0\s+3\s+\*\s+\*\s+\*\s+root\s+/usr/local/sbin/cloudops-backup\.sh','/etc/cron.d/cloudops-backup')
         add('BACKUP-CRON','Respaldo diario programado',r==0 and ok,'cron activo y /etc/cron.d/cloudops-backup a las 03:00 (hora servidor)', 'RC.RP / CP')
@@ -89,6 +118,20 @@ def collect():
         add('BACKUP-FRESH','Respaldo reciente y catálogo legible',bool(latest and 0<=age<=26 and r==0),f'Antigüedad: {age:.1f} h; pg_restore --list: código {r}', 'RC.RP / CP')
         add('RESTORE','Restauración real',None,'Adjuntar evidencia de restauración temporal; no se repite automáticamente', 'RC.RP / CP')
     elif HOST=='web-16':
+        states,summary=scan_profile('10.16.2.44','22,5432,80,443,8080,9100')
+        ok=None if states is None else states['22']=='open' and states['5432']=='open' and all(states[k]!='open' for k in ('80','443','8080'))
+        add('SCAN-BD-INTERNAL','Nmap WEB a BD: perfil de servicios',ok,'Origen WEB-16; 22 y 5432 esperados abiertos, 80/443/8080 no abiertos, 9100 solo informativo. '+summary+'; no equivale a P2 externa.','PR.IR / SC-7')
+        states,summary=scan_profile('127.0.0.1','22,80,443,5432,8080')
+        ok=None if states is None else all(states[k]=='open' for k in ('22','80','443','8080')) and states['5432']!='open'
+        add('SCAN-WEB-LOCAL','Nmap WEB: perfil local',ok,'Origen loopback; 22/80/443/8080 esperados abiertos, 5432 no abierto. '+summary+'; no acredita exposición exterior.','PR.IR / SC-7')
+        ext=pathlib.Path('/var/lib/cloudops-audit/p2-external.txt')
+        if ext.is_file() and ext.stat().st_size<=16000:
+            r,out=cmd('cat',str(ext))
+            states=dict(re.findall(r'(?m)^(\d+)/tcp\s+(open|closed|filtered)\b',out))
+            valid=r==0 and '10.16.2.44' in out and 'Nmap done:' in out and set(states)=={'22','5432'}
+            date=next((l for l in out.splitlines() if l.startswith('Starting Nmap')), 'Fecha no incluida')
+            ok=all(v in ('closed','filtered') for v in states.values()) if valid else None
+            add('P2-EXTERNAL','Nmap externo: evidencia importada',ok,'Origen declarado: PC del estudiante, no WEB. '+date+'; '+str(states)+'; evidencia histórica importada, no reejecutada por AWS. Falta acreditar sin IP pública en EC2. Comando informado: nmap -Pn -sT -p 22,5432 --host-timeout 30s 10.16.2.44.','PR.IR / SC-7')
         r,s=cmd('curl','--noproxy','*','-fsS','--max-time','5','http://127.0.0.1:8080/api/ready')
         try: ready=json.loads(s).get('database')=='connected'
         except (ValueError,AttributeError): ready=False
@@ -110,6 +153,10 @@ def collect():
         if id=='AUDIT': return tool=='auditctl' or (tool=='systemctl' and 'auditd' in a)
         if id=='UFW': return tool=='ufw'
         if id=='LUKS': return tool in ('findmnt','lsblk')
+        if id=='P3-DB': return tool=='runuser' and '-c' in a and P3_SQL in a
+        if id=='SCAN-BD-INTERNAL': return tool=='nmap' and '10.16.2.44' in a
+        if id=='SCAN-WEB-LOCAL': return tool=='nmap' and '127.0.0.1' in a
+        if id=='P2-EXTERNAL': return tool=='cat' and '/var/lib/cloudops-audit/p2-external.txt' in a
         if id=='P4': return tool=='curl' and 'https://1.1.1.1' in a
         if id=='BACKUP-CRON': return (tool=='systemctl' and 'cron' in a) or (tool=='grep' and '/etc/cron.d/cloudops-backup' in a)
         if id=='BACKUP-FRESH': return tool=='pg_restore' or (tool=='stat' and any(x.startswith('/respaldos/') for x in a))

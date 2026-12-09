@@ -16,6 +16,8 @@
     "@tailwindcss/vite": "^4.3.5",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.88.0",
     "pdfmake": "^0.3.16",
     "react": "^19.3.1",

@@ -68,6 +68,8 @@ export interface Requirement {
   updatedAt: string
 }
 
+export interface AcademicRecord { id?: number; projectId: number; section: string; code: string; title: string; detail: string; expected: string; observed: string; status: string; control: string; requirement: string; taskIds: number[]; source: string; evidence: {label:string; data:string}[] }
+
 const db = new Dexie('CloudOpsDatabase') as Dexie & {
   projects: EntityTable<Project, 'id'>
   tasks: EntityTable<Task, 'id'>
@@ -75,6 +77,7 @@ const db = new Dexie('CloudOpsDatabase') as Dexie & {
   projectAnalyses: EntityTable<ProjectAnalysis, 'id'>
   analysisItems: EntityTable<AnalysisItem, 'id'>
   requirements: EntityTable<Requirement, 'id'>
+  academicRecords: EntityTable<AcademicRecord, 'id'>
 }
 
 db.version(1).stores({
@@ -97,5 +100,7 @@ db.version(3).stores({
   analysisItems: '++id, projectId, category, createdAt',
   requirements: '++id, projectId, type, code, createdAt',
 })
+
+db.version(4).stores({academicRecords: '++id, projectId, section, code'})
 
 export { db }
