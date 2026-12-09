@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ShieldCheck, LayoutDashboard, FolderKanban, FolderPlus, Server, Database, Activity, Bot, FileText, Settings, CalendarDays, Pencil, Trash2, ClipboardList } from 'lucide-react'
+import { ShieldCheck, LayoutDashboard, FolderKanban, FolderPlus, Server, Bot, CalendarDays, Pencil, Trash2, ClipboardList } from 'lucide-react'
 import { db, type Project, type Task, type Milestone } from './lib/db'
 import Planning from './components/Planning'
+import ProjectDataTools from './components/ProjectDataTools'
 import Requirements from './components/Requirements'
 import { field, panel, primary, secondary } from './lib/constants'
 
@@ -11,13 +12,6 @@ const modules = [
   { name: 'Proyectos', icon: FolderKanban, enabled: true },
   { name: 'Planificación', icon: CalendarDays, enabled: true },
   { name: 'Análisis y requerimientos', icon: ClipboardList, enabled: true },
-  { name: 'Infraestructura', icon: Server, enabled: false },
-  { name: 'Seguridad', icon: ShieldCheck, enabled: false },
-  { name: 'Base de datos', icon: Database, enabled: false },
-  { name: 'Monitoreo', icon: Activity, enabled: false },
-  { name: 'Agentes IA', icon: Bot, enabled: false },
-  { name: 'Informes', icon: FileText, enabled: false },
-  { name: 'Configuración', icon: Settings, enabled: false },
 ]
 
 function App() {
@@ -85,7 +79,12 @@ function App() {
     </aside>
     <main className="min-w-0 flex-1 p-4 md:p-6">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-cyan-400">Security Operations Center</p><h2 className="mt-2 text-3xl font-bold text-white">{module}</h2><p className="mt-1 text-sm text-slate-400">{project?.name ?? 'Sin proyecto seleccionado'}</p></div><span className="rounded-full border border-emerald-900 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-400">Almacenamiento local</span></header>
-      {projects.length > 0 && <label className="mb-5 block max-w-lg text-sm text-slate-400">Proyecto activo<select className={field} value={projectId ?? ''} onChange={e => { setSelectedId(Number(e.target.value)); setProjectForm(null); setError('') }}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+      <ProjectDataTools onImported={() => {
+        setSelectedId(undefined)
+        setProjectForm(null)
+        setError('')
+        setModule('Dashboard')
+      }} />{projects.length > 0 && <label className="mb-5 block max-w-lg text-sm text-slate-400">Proyecto activo<select className={field} value={projectId ?? ''} onChange={e => { setSelectedId(Number(e.target.value)); setProjectForm(null); setError('') }}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
       {error && <p role="alert" className="mb-4 rounded-lg bg-red-950 p-3 text-red-300">{error}</p>}
       {module === 'Dashboard' && <div className="space-y-5">
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{indicators.map(item => <article key={item.title} className={panel}><p className="text-sm text-slate-400">{item.title}</p><p className="mt-3 text-3xl font-bold text-white">{item.value}</p></article>)}</section>

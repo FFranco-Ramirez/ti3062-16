@@ -1,0 +1,928 @@
+{
+  "format": "cloudops-manager",
+  "schemaVersion": 3,
+  "exportedAt": "2026-12-09T16:00:00-03:00",
+  "tables": {
+    "projects": [
+      {
+        "id": 1,
+        "name": "CloudOps Manager | TI3062-16",
+        "description": "Proyecto integrador de seguridad cloud y redes. Planificación reconstruida a partir del trabajo realizado y pendiente; fechas de planificación estimadas entre el 5 y el 10 de diciembre de 2026, no fechas certificadas de ejecución. Incluye gestión académica, aplicación de incidentes, AWS, seguridad, auditoría, IA y entrega. Los registros de análisis y requerimientos se completan en el módulo correspondiente.",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      }
+    ],
+    "milestones": [
+      {
+        "id": 1,
+        "projectId": 1,
+        "title": "01 · Análisis y diseño",
+        "description": "Definir alcance, requisitos y arquitectura del caso de incidentes.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 2,
+        "projectId": 1,
+        "title": "02 · Infraestructura y red AWS",
+        "description": "Implementación de la arquitectura pública/privada del proyecto.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 3,
+        "projectId": 1,
+        "title": "03 · Aplicación y datos",
+        "description": "Desarrollo del sistema de incidentes y su base de datos relacional.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 4,
+        "projectId": 1,
+        "title": "04 · Identidades y endurecimiento Linux",
+        "description": "Protección de acceso, privilegios y trazabilidad de ambos servidores.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 5,
+        "projectId": 1,
+        "title": "05 · Cifrado, respaldo y recuperación",
+        "description": "Proteger respaldos y demostrar continuidad de operación.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 6,
+        "projectId": 1,
+        "title": "06 · Auditoría automatizada y monitoreo",
+        "description": "Obtener evidencia real y distinguir configuración de pruebas efectivas.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 7,
+        "projectId": 1,
+        "title": "07 · Agente IA e informes",
+        "description": "Análisis normativo e informe técnico automatizado de seguridad.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 8,
+        "projectId": 1,
+        "title": "08 · Gestor académico y planificación",
+        "description": "Sistema separado de gestión del proyecto con persistencia y datos portables.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      },
+      {
+        "id": 9,
+        "projectId": 1,
+        "title": "09 · Validación, publicación y entrega",
+        "description": "Cierre técnico y preparación de demostración.",
+        "dueDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00"
+      }
+    ],
+    "tasks": [
+      {
+        "id": 1,
+        "projectId": 1,
+        "milestoneId": 1,
+        "title": "Definir problemática y alcance",
+        "description": "Caso: registro y gestión de incidentes informáticos; separar el gestor académico de la aplicación del caso.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-05",
+        "endDate": "2026-12-06",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": []
+      },
+      {
+        "id": 2,
+        "projectId": 1,
+        "milestoneId": 1,
+        "title": "Registrar actores y requerimientos RF/RNF",
+        "description": "Completar registros editables de problemática, actores, características, dependencias, limitaciones y RF/RNF en el gestor.",
+        "status": "in_progress",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-06",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          1
+        ]
+      },
+      {
+        "id": 3,
+        "projectId": 1,
+        "milestoneId": 1,
+        "title": "Diseñar topología y direccionamiento",
+        "description": "VPC-16 10.16.0.0/16; subred pública 10.16.1.0/24 y privada 10.16.2.0/24. WEB-16 10.16.1.39; BD-16 10.16.2.44.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-06",
+        "endDate": "2026-12-06",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          1
+        ]
+      },
+      {
+        "id": 4,
+        "projectId": 1,
+        "milestoneId": 1,
+        "title": "Comparar AWS con proveedor alternativo",
+        "description": "Registrar comparación de servicios, seguridad, disponibilidad, riesgos y costos con fuente de calculadora oficial; justificar selección AWS.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": 5,
+        "projectId": 1,
+        "milestoneId": 2,
+        "title": "Crear VPC, subredes y gateway",
+        "description": "Arquitectura VPC-16 con subred pública y privada e Internet Gateway.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-06",
+        "endDate": "2026-12-07",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          3
+        ]
+      },
+      {
+        "id": 6,
+        "projectId": 1,
+        "milestoneId": 2,
+        "title": "Desplegar instancias y asociar IP elástica",
+        "description": "WEB-16 y BD-16 en Ubuntu. IP elástica WEB reportada por el estudiante: 100.63.81.138. BD-16 sin IP pública según el diseño.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-07",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          5
+        ]
+      },
+      {
+        "id": 7,
+        "projectId": 1,
+        "milestoneId": 2,
+        "title": "Configurar segmentación y acceso a PostgreSQL",
+        "description": "Conexión interna de aplicación a BD-16 por 5432; bloqueo de salida a Internet comprobado por P4.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-07",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": 8,
+        "projectId": 1,
+        "milestoneId": 2,
+        "title": "Acreditar Security Groups, rutas y zona de disponibilidad",
+        "description": "Adjuntar capturas de consola; verificar reglas mínimas exigidas y justificar zona de disponibilidad. Revisar puerto adicional de monitoreo 9100 si corresponde.",
+        "status": "in_progress",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          7
+        ]
+      },
+      {
+        "id": 9,
+        "projectId": 1,
+        "milestoneId": 3,
+        "title": "Implementar base de datos PostgreSQL",
+        "description": "Base ti3062_16, tablas relacionadas y persistencia; restauración posterior comprobó siete tablas.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-07",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          7
+        ]
+      },
+      {
+        "id": 10,
+        "projectId": 1,
+        "milestoneId": 3,
+        "title": "Implementar backend Go y API",
+        "description": "Endpoints de incidentes, autenticación y disponibilidad; API local 8080.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-08",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          9
+        ]
+      },
+      {
+        "id": 11,
+        "projectId": 1,
+        "milestoneId": 3,
+        "title": "Desarrollar interfaz React y Vite",
+        "description": "Interfaz de gestión de incidentes, estados y prioridad.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-08",
+        "endDate": "2026-12-08",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          10
+        ]
+      },
+      {
+        "id": 12,
+        "projectId": 1,
+        "milestoneId": 3,
+        "title": "Configurar autenticación de aplicación y roles",
+        "description": "Control de acceso a la aplicación y endpoints protegidos. Las cuentas de la aplicación son independientes de las cuentas Linux.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-08",
+        "endDate": "2026-12-08",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          10
+        ]
+      },
+      {
+        "id": 13,
+        "projectId": 1,
+        "milestoneId": 3,
+        "title": "Desplegar Nginx, HTTPS y aplicación",
+        "description": "Nginx sirve React y hace proxy hacia Go. HTTPS operativo con certificado local; confianza pública pendiente de verificación.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-08",
+        "endDate": "2026-12-08",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          10,
+          11
+        ]
+      },
+      {
+        "id": 14,
+        "projectId": 1,
+        "milestoneId": 3,
+        "title": "Validar permisos de usuario PostgreSQL",
+        "description": "Conexión del usuario exclusivo cloudops_app comprobada; adjuntar configuración pg_hba, privilegios y prueba negativa de exclusividad para P3.",
+        "status": "in_progress",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-08",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          9,
+          10
+        ]
+      },
+      {
+        "id": 15,
+        "projectId": 1,
+        "milestoneId": 4,
+        "title": "Crear tres grupos y cuentas funcionales",
+        "description": "admin16, dev16, audit16 y sus grupos administración, desarrollo y auditoría en ambos servidores.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          6
+        ]
+      },
+      {
+        "id": 16,
+        "projectId": 1,
+        "milestoneId": 4,
+        "title": "Restringir directorios y sudoers",
+        "description": "Directorios de área modo 2770 y reglas específicas; revisión básica PASS, validar alcance exacto en prueba manual.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          15
+        ]
+      },
+      {
+        "id": 17,
+        "projectId": 1,
+        "milestoneId": 4,
+        "title": "Configurar SSH y llaves ED25519",
+        "description": "Root y contraseña SSH deshabilitados, límites de acceso y llaves por usuario.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          15
+        ]
+      },
+      {
+        "id": 18,
+        "projectId": 1,
+        "milestoneId": 4,
+        "title": "Habilitar MFA TOTP administrativo",
+        "description": "TOTP mediante PAM para administración. Configuración y accesos administrativos comprobados; prueba negativa P6 separada.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          17
+        ]
+      },
+      {
+        "id": 19,
+        "projectId": 1,
+        "milestoneId": 4,
+        "title": "Configurar UFW y auditd",
+        "description": "Firewall activo y denegación de entrada por defecto; auditoría de cambios de cuentas, sudo y SSH.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          7,
+          17
+        ]
+      },
+      {
+        "id": 20,
+        "projectId": 1,
+        "milestoneId": 4,
+        "title": "Retirar acceso provisional ubuntu",
+        "description": "Confirmar acceso administrativo alternativo extremo a extremo antes de deshabilitar SSH de ubuntu; no provocar bloqueo ni romper recolectores.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          18
+        ]
+      },
+      {
+        "id": 21,
+        "projectId": 1,
+        "milestoneId": 5,
+        "title": "Montar volumen LUKS en BD-16",
+        "description": "Volumen EBS de 5 GiB, mapper cloudops_backups y montaje /respaldos comprobado.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-07",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          6
+        ]
+      },
+      {
+        "id": 22,
+        "projectId": 1,
+        "milestoneId": 5,
+        "title": "Automatizar respaldo diario PostgreSQL",
+        "description": "Cron a las 03:00 hora servidor; pg_dump en formato custom y validación de catálogo.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          9,
+          21
+        ]
+      },
+      {
+        "id": 23,
+        "projectId": 1,
+        "milestoneId": 5,
+        "title": "Probar restauración temporal",
+        "description": "Restauración real comprobada: siete tablas y un incidente. Incorporar evidencia al gestor; no confundir con pg_restore --list.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          22
+        ]
+      },
+      {
+        "id": 24,
+        "projectId": 1,
+        "milestoneId": 5,
+        "title": "Crear snapshots EBS",
+        "description": "Tres instantáneas creadas según confirmación del estudiante; adjuntar evidencia de estado Completed.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          21,
+          22
+        ]
+      },
+      {
+        "id": 25,
+        "projectId": 1,
+        "milestoneId": 5,
+        "title": "Resolver alcance de LUKS en WEB-16",
+        "description": "Recolector detectó ausencia de volumen cifrado montado en /respaldos. La pauta aplica endurecimiento a ambas instancias; cerrar o documentar según requisito confirmado.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Administración",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          21
+        ]
+      },
+      {
+        "id": 26,
+        "projectId": 1,
+        "milestoneId": 5,
+        "title": "Verificar montaje tras reinicio y respaldo reciente",
+        "description": "Comprobar /respaldos tras reactivación de EC2 y documentar evidencia vigente, sin reformatear discos.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          22,
+          23
+        ]
+      },
+      {
+        "id": 27,
+        "projectId": 1,
+        "milestoneId": 6,
+        "title": "Implementar monitor de disponibilidad",
+        "description": "Estado de WEB-16, BD-16 y conexión de API con base de datos.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-08",
+        "endDate": "2026-12-08",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          10,
+          13
+        ]
+      },
+      {
+        "id": 28,
+        "projectId": 1,
+        "milestoneId": 6,
+        "title": "Instalar recolectores en ambos servidores",
+        "description": "Recolectores Linux y temporizadores de cinco minutos; evidencia JSON de comandos y controles.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          19,
+          27
+        ]
+      },
+      {
+        "id": 29,
+        "projectId": 1,
+        "milestoneId": 6,
+        "title": "Integrar resultados de auditoría en API",
+        "description": "Backend incorpora resultados y distingue PASS, FAIL y MANUAL.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          28
+        ]
+      },
+      {
+        "id": 30,
+        "projectId": 1,
+        "milestoneId": 6,
+        "title": "Registrar comandos y salidas originales",
+        "description": "Informe V3 incorpora comando, STDOUT, STDERR y código de retorno con filtrado de datos sensibles.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          29
+        ]
+      },
+      {
+        "id": 31,
+        "projectId": 1,
+        "milestoneId": 6,
+        "title": "Corregir contexto SSH y criterio P4",
+        "description": "Usar contexto real de cada host; aclarar que fallo de curl es resultado esperado en BD-16. Revisar duplicación de evidencia en PDF.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          30
+        ]
+      },
+      {
+        "id": 32,
+        "projectId": 1,
+        "milestoneId": 7,
+        "title": "Integrar API Claude Haiku",
+        "description": "Agente interpreta registros y evidencia; credenciales fuera del repositorio.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          10,
+          29
+        ]
+      },
+      {
+        "id": 33,
+        "projectId": 1,
+        "milestoneId": 7,
+        "title": "Desarrollar análisis NIST, ISO, CIA y Gobierno TI",
+        "description": "Informe V3 incorpora NIST CSF 2.0, SP 800-53, ISO 27001/27002, CIA, COBIT e ITIL; relación orientativa, no certificación.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          32
+        ]
+      },
+      {
+        "id": 34,
+        "projectId": 1,
+        "milestoneId": 7,
+        "title": "Generar PDF con tablas y topología",
+        "description": "PDF V3 de 26 páginas comprobado con tablas, topología y anexo de evidencia.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          30,
+          33
+        ]
+      },
+      {
+        "id": 35,
+        "projectId": 1,
+        "milestoneId": 7,
+        "title": "Revisar conclusiones y evidencia manual",
+        "description": "Incorporar restauración y snapshots ya realizados; corregir interpretación de P4 y distinguir faltas de evidencia de pruebas no ejecutadas.",
+        "status": "in_progress",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          23,
+          24,
+          31,
+          34
+        ]
+      },
+      {
+        "id": 36,
+        "projectId": 1,
+        "milestoneId": 8,
+        "title": "Desarrollar Dashboard y proyectos",
+        "description": "Indicadores calculados desde IndexedDB y administración de proyectos.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-06",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          1
+        ]
+      },
+      {
+        "id": 37,
+        "projectId": 1,
+        "milestoneId": 8,
+        "title": "Implementar hitos, tareas y Kanban",
+        "description": "Planificación con responsables, roles, fechas, dependencias y estados.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          36
+        ]
+      },
+      {
+        "id": 38,
+        "projectId": 1,
+        "milestoneId": 8,
+        "title": "Implementar módulo de análisis y requerimientos",
+        "description": "Módulo editable de problemática y requerimientos disponible; contenido pendiente de completar en tarea 2.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          36
+        ]
+      },
+      {
+        "id": 39,
+        "projectId": 1,
+        "milestoneId": 8,
+        "title": "Implementar importación y exportación JSON",
+        "description": "Componente de intercambio de datos con validación y transacción; estudiante confirmó ejecución. Validar restauración del archivo de entrega.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          37,
+          38
+        ]
+      },
+      {
+        "id": 40,
+        "projectId": 1,
+        "milestoneId": 8,
+        "title": "Preparar y cargar datos iniciales",
+        "description": "Importar este archivo de planificación y verificar Dashboard, Proyectos y Kanban; evitar reemplazar otros registros útiles.",
+        "status": "in_progress",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          39
+        ]
+      },
+      {
+        "id": 41,
+        "projectId": 1,
+        "milestoneId": 8,
+        "title": "Registrar controles NIST, bitácora y evidencias",
+        "description": "Vincular controles, riesgo, capa, RF/RNF y evidencias; registrar hallazgos, CIA y acciones de mejora.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          2,
+          8,
+          35,
+          38
+        ]
+      },
+      {
+        "id": 42,
+        "projectId": 1,
+        "milestoneId": 8,
+        "title": "Generar PDF académico dinámico del gestor",
+        "description": "Cumplir secciones 0 a 7 de la pauta desde datos registrados y comprobar regeneración al modificar una tarea.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          4,
+          40,
+          41
+        ]
+      },
+      {
+        "id": 43,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Acreditar P1: insertar y listar desde Internet",
+        "description": "Existe registro P1 en PostgreSQL y prueba funcional previa; adjuntar captura externa con resultado esperado y obtenido.",
+        "status": "in_progress",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-08",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          13
+        ]
+      },
+      {
+        "id": 44,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Acreditar P2: BD sin acceso público",
+        "description": "Adjuntar evidencia de ausencia de IP pública y prueba nmap exterior, indicando limitaciones de alcance.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          8
+        ]
+      },
+      {
+        "id": 45,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Acreditar P3 y P4",
+        "description": "P4 curl desde BD falló con código 28, como exige la pauta; P3 requiere acreditar acceso exclusivo desde WEB. Adjuntar comandos y capturas.",
+        "status": "in_progress",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          14,
+          31
+        ]
+      },
+      {
+        "id": 46,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Preparar landing y navegación",
+        "description": "Portal con accesos al gestor y a CloudOps, y enlace a GitHub; compilación local exitosa.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          13,
+          36
+        ]
+      },
+      {
+        "id": 47,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Completar README y diagrama de topología",
+        "description": "README local y SVG de arquitectura incorporados; falta publicar y comprobar visualización en GitHub.",
+        "status": "completed",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          3,
+          34,
+          46
+        ]
+      },
+      {
+        "id": 48,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Guardar versión definitiva en GitHub",
+        "description": "Publicar código, documentación y data/proyecto-16.json revisados, sin secretos. Respetar flexibilización de commits comunicada por docente.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          35,
+          40,
+          42,
+          47
+        ]
+      },
+      {
+        "id": 49,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Publicar gestor en Cloudflare Pages",
+        "description": "Publicar ti3062-16.pages.dev con build del gestor y JSON inicial. Mantener AWS operativo para la aplicación.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Desarrollo",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          42,
+          46,
+          48
+        ]
+      },
+      {
+        "id": 50,
+        "projectId": 1,
+        "milestoneId": 9,
+        "title": "Validar entrega y preparar defensa",
+        "description": "Probar desde navegador nuevo importación, modificación y regeneración del PDF; comprobar URLs, evidencias y servicios AWS encendidos.",
+        "status": "pending",
+        "responsible": "Franco Ramírez",
+        "role": "Auditoría",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-10",
+        "createdAt": "2026-12-09T16:00:00-03:00",
+        "dependencyIds": [
+          20,
+          25,
+          26,
+          43,
+          44,
+          45,
+          49
+        ]
+      }
+    ],
+    "projectAnalyses": [],
+    "analysisItems": [],
+    "requirements": []
+  }
+}
