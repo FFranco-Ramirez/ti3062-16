@@ -10,7 +10,7 @@ CloudOps reúne dos aplicaciones web: un gestor académico de planificación y e
 
 | Servicio | Dirección | Estado |
 |---|---|---|
-| Portal y gestor del proyecto | https://ti3062-16.pages.dev/ | Publicación final pendiente |
+| Portal y gestor del proyecto | https://ti3062-16-1bk.pages.dev/ | Publicación final pendiente |
 | Aplicación de incidentes y monitoreo | https://100.63.81.138/?view=monitoring | Desplegada en AWS; requiere autenticación |
 | Código fuente | https://github.com/FFranco-Ramirez/ti3062-16 | Repositorio del proyecto |
 | Datos del gestor | `data/proyecto-16.json` | Exportar desde el gestor e incorporar antes de la entrega |

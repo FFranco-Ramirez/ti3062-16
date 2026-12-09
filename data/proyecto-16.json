@@ -885,7 +885,7 @@
         "projectId": 1,
         "milestoneId": 9,
         "title": "Publicar gestor en Cloudflare Pages",
-        "description": "Publicar ti3062-16.pages.dev con build del gestor y JSON inicial. Mantener AWS operativo para la aplicación.",
+        "description": "Publicar ti3062-16-1bk.pages.dev con build del gestor y JSON inicial. Mantener AWS operativo para la aplicación.",
         "status": "pending",
         "responsible": "Franco Ramírez",
         "role": "Desarrollo",
