@@ -1,3 +1,4 @@
+import SecurityChecksPanel from './SecurityChecksPanel'
 import { useState } from 'react'
 import { jsPDF } from 'jspdf'
 import {
@@ -238,10 +239,11 @@ export default function ReportsPage({ session }: { session: Session }) {
           {error}
         </div>
       )}
+      <SecurityChecksPanel />
       <section className="panel ai-report-panel">
         <div className="panel-header">
           <div>
-            <h2>Informe de gestión de incidentes</h2>
+            <h2>Informe técnico de seguridad e incidentes</h2>
             <p>Generación basada en los últimos 100 registros de PostgreSQL.</p>
           </div>
           <FileText size={23} />
