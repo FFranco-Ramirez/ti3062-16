@@ -274,7 +274,7 @@ function AdminUsers() {
                         email: userEmail,
                         password: form.password,
                         role: form.role,
-                        is_active: form.is_active,
+                        ...(editing ? { is_active: form.is_active } : {}),
                     }),
                 },
                 csrfToken,
